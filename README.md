@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/aldera-logo.svg" width="350" alt="Aldera Logo">
+  <img src="./assets/aldera-logo.svg" width="350px" alt="Aldera Logo">
 </p>
 
 # AWS Consulting Access Roles
