@@ -1,0 +1,47 @@
+name: infra-and-os-audit
+title: Infrastructure and OS audit
+description: Everything in the infrastructure audit, plus Session Manager shell access to review EC2 operating system configuration.
+access_level: session-access
+extends: infra-audit
+
+statements:
+  - sid: SsmInventoryReadOnly
+    why: See which instances are managed by Systems Manager and review past commands and sessions.
+    effect: Allow
+    actions:
+      - ssm:DescribeInstanceInformation
+      - ssm:DescribeInstanceProperties
+      - ssm:GetInventory
+      - ssm:ListInventoryEntries
+      - ssm:ListCommands
+      - ssm:ListCommandInvocations
+      - ssm:GetCommandInvocation
+      - ssm:DescribeSessions
+      - ssm:GetConnectionStatus
+
+  - sid: SsmShellSessions
+    why: Open an interactive shell on EC2 instances to inspect users, services, open ports, and configuration files. A shell can read any file the session user can, so only deploy this where that is acceptable.
+    effect: Allow
+    actions:
+      - ssm:StartSession
+    resources:
+      - arn:aws:ec2:*:*:instance/*
+      - arn:aws:ssm:*:*:document/SSM-SessionManagerRunShell
+
+  - sid: SsmManageOwnSessions
+    why: End or resume only the sessions this consultant started.
+    effect: Allow
+    actions:
+      - ssm:TerminateSession
+      - ssm:ResumeSession
+    resources:
+      - arn:aws:ssm:*:*:session/${aws:userid}-*
+
+  - sid: SsmRunShellCommands
+    why: Run audit commands (for example Lynis, ss, and config file listings) without an interactive session.
+    effect: Allow
+    actions:
+      - ssm:SendCommand
+    resources:
+      - arn:aws:ec2:*:*:instance/*
+      - arn:aws:ssm:*::document/AWS-RunShellScript

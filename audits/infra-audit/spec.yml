@@ -1,0 +1,70 @@
+name: infra-audit
+title: Infrastructure audit
+description: Read-only review of AWS infrastructure for security gaps and cost savings.
+access_level: read-only
+role_name: ConsultantInfraAuditRole
+max_session_hours: 4
+require_mfa: true
+
+managed_policies:
+  # Read configuration metadata across services for security review.
+  - arn:aws:iam::aws:policy/SecurityAudit
+  # List and describe resources across services.
+  - arn:aws:iam::aws:policy/job-function/ViewOnlyAccess
+
+statements:
+  - sid: CostAndUsageReadOnly
+    why: Review spend, budgets, and savings opportunities.
+    effect: Allow
+    actions:
+      - ce:Describe*
+      - ce:Get*
+      - ce:List*
+      - cur:Describe*
+      - cur:Get*
+      - budgets:Describe*
+      - budgets:View*
+      - savingsplans:Describe*
+      - savingsplans:List*
+      - pricing:Describe*
+      - pricing:Get*
+      - billing:Get*
+      - billing:List*
+      - aws-portal:ViewBilling
+      - aws-portal:ViewUsage
+
+  - sid: RightSizingAndAdvisorReadOnly
+    why: Read utilization metrics and AWS recommendations to find over-provisioned resources.
+    effect: Allow
+    actions:
+      - compute-optimizer:Describe*
+      - compute-optimizer:Get*
+      - trustedadvisor:Describe*
+      - trustedadvisor:List*
+      - support:DescribeTrustedAdvisor*
+      - cloudwatch:GetMetricData
+      - cloudwatch:GetMetricStatistics
+      - cloudwatch:ListMetrics
+      - cloudwatch:DescribeAlarms
+      - organizations:Describe*
+      - organizations:List*
+
+  - sid: DenyReadingDataAndSecrets
+    why: The audit looks at configuration, never contents. Blocks reading stored data and secret values.
+    effect: Deny
+    actions:
+      - s3:GetObject
+      - s3:GetObjectVersion
+      - secretsmanager:GetSecretValue
+      - ssm:GetParameter
+      - ssm:GetParameters
+      - ssm:GetParametersByPath
+      - kms:Decrypt
+      - dynamodb:GetItem
+      - dynamodb:BatchGetItem
+      - dynamodb:Query
+      - dynamodb:Scan
+      - ec2:GetPasswordData
+      - sqs:ReceiveMessage
+      - kinesis:GetRecords
+      - rds-db:connect

@@ -1,0 +1,45 @@
+name: validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_wrapper: false
+
+      - name: Install Python dependencies
+        run: pip install -r scripts/requirements.txt checkov
+
+      # Fails if any committed template or doc differs from what the
+      # specs generate.
+      - name: Generated files match specs
+        run: python scripts/generate.py --check
+
+      - name: Lint CloudFormation
+        run: cfn-lint "audits/**/cloudformation/template.yml"
+
+      - name: Format and validate Terraform
+        run: |
+          terraform fmt -check -recursive
+          for dir in audits/*/terraform; do
+            terraform -chdir="$dir" init -backend=false -input=false
+            terraform -chdir="$dir" validate
+          done
+
+      - name: Scan for risky IAM patterns
+        run: checkov -d audits --framework terraform cloudformation --quiet

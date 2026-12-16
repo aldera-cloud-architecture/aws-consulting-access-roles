@@ -1,0 +1,8 @@
+# Ignore Terraform files that record state or sensitive information.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+crash.log
+override.tf
+.DS_Store
