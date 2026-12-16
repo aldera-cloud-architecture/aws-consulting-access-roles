@@ -456,7 +456,7 @@ No template or access configuration can guarantee absolute security. Clients sho
 
 ## License
 
-See [`LICENSE`](LICENSE) for licensing information.
+See [`LICENSE`](LICENSE.md) for licensing information.
 
 ---
 
